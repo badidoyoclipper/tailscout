@@ -48,6 +48,32 @@ python tailscout.py pricecheck 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump 0.5
 
 Set `COINGECKO_API_KEY` in `.env` (or the environment). The client then switches to `https://pro-api.coingecko.com/api/v3/onchain` with the `x-cg-pro-api-key` header — higher rate limits and the onchain `top_holders` endpoint — with **no code changes anywhere else**, because both tiers expose the same endpoint shapes and every module goes through `src/coingecko_client.py`.
 
+## Telegram front-end
+
+The same four stages are available in a Telegram bot — a dedicated bot
+created for TailScout via @BotFather (token in `.env` as
+`TELEGRAM_BOT_TOKEN`, never committed):
+
+```
+/scout [limit]                      new & trending pool candidates (compact)
+/screen <token_address>             hard-gate screen → PASS / WATCH / FAIL
+/memo <token_address>               due-diligence memo, sent as a .md document
+/pricecheck <token_address> <sol>   Jupiter quote vs CoinGecko → OK / WARN / BLOCK
+```
+
+```bash
+python tailscout_bot.py                    # long-polling bot (requests only)
+python tailscout_bot.py --brief <chat_id>  # one scheduled scout brief, then exit
+```
+
+The brief appends a SCREEN verdict for the top scout candidate, so a
+scheduled push is a decision, not just a list. An optional
+`TELEGRAM_ALLOWED_CHAT_IDS` allowlist restricts the bot to the operator's
+chats, and heavy commands are rate-limited per chat. The bot calls the
+same stage functions as the CLI (`run_scout` / `run_screen` /
+`build_memo` / `run_pricecheck`), so chat output can never diverge from
+CLI output.
+
 ## How CoinGecko API is used
 
 CoinGecko data is the core of every stage — via the GeckoTerminal public API (free tier of CoinGecko's onchain API) today, and the CoinGecko Pro/Analyst onchain API when a key is provided:
@@ -76,7 +102,9 @@ This is a **new, standalone project**, started **8 December 2026** inside the ha
 
 ```
 tailscout.py            entrypoint shim
+tailscout_bot.py        Telegram bot entrypoint shim
 src/
+  telegram_bot.py       Telegram front-end (commands + scheduled brief)
   coingecko_client.py   CoinGecko/GeckoTerminal client (free ⇄ Pro switch)
   solana_rpc.py         Solana JSON-RPC helpers (mint info, largest accounts)
   scout.py              SCOUT stage
