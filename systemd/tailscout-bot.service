@@ -1,0 +1,17 @@
+[Unit]
+Description=TailScout Telegram bot (@sibondet_bot) - long-polling front-end
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/longtail-agent
+Environment=HOME=/home/hatch
+ExecStart=/usr/bin/python3 -u tailscout_bot.py
+StandardOutput=append:/home/hatch/workspace/longtail-agent/bot.log
+StandardError=append:/home/hatch/workspace/longtail-agent/bot.log
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

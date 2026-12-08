@@ -434,7 +434,12 @@ def poll_forever(client: TelegramClient, bot: Bot) -> None:
             offset = update["update_id"] + 1
             message = update.get("message")
             if message:
-                bot.handle(message)
+                try:
+                    bot.handle(message)
+                except Exception as exc:
+                    # One bad message (e.g. a send timeout) must not kill
+                    # polling for everyone else; log and keep going.
+                    print(f"[tailscout-bot] handle error: {exc}; continuing", file=sys.stderr)
 
 
 def _surrogate_token() -> str:
@@ -476,7 +481,19 @@ def main(argv: list[str] | None = None) -> int:
         run_brief(client, args.brief, limit=max(1, min(25, args.limit)))
         print(f"[tailscout-bot] brief sent to chat {args.brief}")
         return 0
-    me = client.call("getMe")
+    me = None
+    for attempt in range(5):
+        try:
+            me = client.call("getMe")
+            break
+        except Exception as exc:
+            # Startup handshake to Telegram can time out on a slow egress;
+            # retry with backoff instead of dying on the first attempt.
+            print(f"[tailscout-bot] getMe failed (attempt {attempt + 1}/5): {exc}; retrying", file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+    if me is None:
+        print("error: could not reach Telegram after 5 attempts", file=sys.stderr)
+        return 1
     print(f"[tailscout-bot] polling as @{me.get('username', '?')} — Ctrl-C to stop")
     poll_forever(client, Bot(client))
     return 0
