@@ -51,8 +51,10 @@ Set `COINGECKO_API_KEY` in `.env` (or the environment). The client then switches
 ## Telegram front-end
 
 The same four stages are available in a Telegram bot — a dedicated bot
-created for TailScout via @BotFather (token in `.env` as
-`TELEGRAM_BOT_TOKEN`, never committed):
+created for TailScout via @BotFather (live as **@sibondet_bot**). The
+token is supplied either via `.env` as `TELEGRAM_BOT_TOKEN` or, in the
+author's deployment, from a Secure Vault connection at startup — it is
+never committed and never written to disk:
 
 ```
 /scout [limit]                      new & trending pool candidates (compact)

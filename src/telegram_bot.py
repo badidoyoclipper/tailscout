@@ -331,6 +331,25 @@ def poll_forever(client: TelegramClient, bot: Bot) -> None:
                 bot.handle(message)
 
 
+def _surrogate_token() -> str:
+    """Fetch the hsurr: surrogate for the registered TailScout bot connection.
+
+    The real BotFather token lives in Muse's Secure Vault connection
+    ``custom.telegram-bot-tailscout`` and is never on disk. The surrogate
+    is placed in the /bot<token>/ path RAW (URL-quoting its colon breaks
+    the swap) and Muse's egress swaps in the real token on requests to
+    api.telegram.org. Returns "" when no connection is available.
+    """
+    try:
+        sys.path.insert(0, "/opt/muse/skills/custom-connector-setup/bin")
+        from dynamic_credentials import dynamic_credential_entry
+
+        entry = dynamic_credential_entry("custom.telegram-bot-tailscout", "access_token")
+        return str(entry["surrogate"]).strip()
+    except Exception:
+        return ""
+
+
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     parser = argparse.ArgumentParser(prog="tailscout-bot", description="TailScout Telegram front-end")
@@ -339,6 +358,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        token = _surrogate_token()
+        if token:
+            print("[tailscout-bot] using the registered Secure Vault bot connection", file=sys.stderr)
     if not token:
         print("error: TELEGRAM_BOT_TOKEN is not set (add it to .env — never commit it)", file=sys.stderr)
         return 1
