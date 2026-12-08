@@ -1,0 +1,99 @@
+# TailScout
+
+**A Solana long-tail token due-diligence + new-pool scout agent, powered by CoinGecko data.**
+
+TailScout watches the long tail of Solana markets — the thousands of new pools that appear every day — screens them against hard safety gates, writes a due-diligence memo for any token where **every number is traceable to the endpoint it came from**, and guards swaps by checking a Jupiter quote against CoinGecko's market price before any trade is signed.
+
+Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** track (CoinGecko × Superteam hackathon).
+
+![TailScout screen output](examples/demo_screen.txt)
+![TailScout memo](examples/demo_memo.md)
+
+> Real outputs from a live run are in [`examples/`](examples/): `demo_screen.txt`, `demo_memo.md` and `demo_pricecheck.txt`, all generated against live mainnet data on 8 Dec 2026.
+
+## What it does
+
+| Stage | Command | What happens |
+|---|---|---|
+| **SCOUT** | `tailscout scout` | Fetches trending + newest Solana pools from CoinGecko's onchain API, dedupes by token, ranks candidates by liquidity. |
+| **SCREEN** | `tailscout screen <address>` | Hard gates: mint authority revoked? freeze authority revoked? liquidity floor? holder concentration cap? minimum pool activity? pool age sanity? Each gate prints PASS/WARN/FAIL, the value, and the endpoint it came from. |
+| **MEMO** | `tailscout memo <address>` | A markdown due-diligence memo: market snapshot, 7-day price history (pool OHLCV), price action & flow, liquidity breakdown, top holders, security flags (authorities, Token-2022 extensions), category comparables + trending-cohort medians, and the SCREEN verdict. Every figure is labelled with its source endpoint. |
+| **PRICE-CHECK** | `tailscout pricecheck <address> <sol_amount>` | Compares a live Jupiter swap quote against CoinGecko's market price and returns OK / WARN / **BLOCK** when the execution price deviates beyond a threshold — an agent checking its own action against grounded data before funds move. |
+
+## Setup
+
+Requirements: Python 3.10+ and `requests`. No API key is needed to run — TailScout starts on the free GeckoTerminal public API (CoinGecko's onchain API).
+
+```bash
+git clone <this-repo> && cd longtail-agent
+python3 -m venv .venv && source .venv/bin/activate   # optional
+pip install requests
+
+# optional configuration (thresholds, API key, RPC) — see .env.example
+cp .env.example .env
+```
+
+Run it:
+
+```bash
+python tailscout.py scout
+python tailscout.py screen 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump
+python tailscout.py memo 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump --out memo.md
+python tailscout.py pricecheck 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump 0.5
+```
+
+(Equivalently: `python -m src.cli …`.)
+
+### Upgrading to a CoinGecko Analyst/Pro key
+
+Set `COINGECKO_API_KEY` in `.env` (or the environment). The client then switches to `https://pro-api.coingecko.com/api/v3/onchain` with the `x-cg-pro-api-key` header — higher rate limits and the onchain `top_holders` endpoint — with **no code changes anywhere else**, because both tiers expose the same endpoint shapes and every module goes through `src/coingecko_client.py`.
+
+## How CoinGecko API is used
+
+CoinGecko data is the core of every stage — via the GeckoTerminal public API (free tier of CoinGecko's onchain API) today, and the CoinGecko Pro/Analyst onchain API when a key is provided:
+
+- `GET /networks/solana/trending_pools` and `GET /networks/solana/new_pools` — SCOUT candidate discovery.
+- `GET /networks/solana/tokens/{address}` — price, FDV, market cap, total liquidity, 24h volume, supply (MEMO snapshot, PRICE-CHECK reference price, SOL/USD reference).
+- `GET /networks/solana/tokens/{address}/pools` — top-pool liquidity, transaction counts, pool creation time (SCREEN gates, MEMO liquidity & flow).
+- `GET /networks/solana/pools/{pool}/ohlcv/day` — 7 daily candles for the MEMO price-history section.
+- `GET /networks/solana/tokens/{address}/info` — CoinGecko categories and GT score (MEMO comparables).
+- `GET /networks/solana/tokens/{address}/top_holders` — holder distribution (Pro/Analyst tier; free tier falls back to Solana RPC largest accounts, labelled as such).
+
+**Grounding rule:** no number appears in any output without the endpoint that produced it printed next to it. If an endpoint returns nothing, the output says so instead of estimating.
+
+## How Solana is used
+
+- **Mint-account forensics via Solana JSON-RPC** (`getAccountInfo`, jsonParsed): `mintAuthority` and `freezeAuthority` are read directly from the mint account — the only place revocation can actually be proven. Token-2022 extensions (permanent delegate, transfer-fee config, …) are flagged from the same account.
+- **Holder concentration via Solana JSON-RPC** (`getTokenLargestAccounts` + mint supply) on the free tier.
+- **Swap guarding via Jupiter on Solana**: PRICE-CHECK requests a real Jupiter quote (SOL → token) — the same quote a Solana trader or agent would sign — and validates it against CoinGecko's market price before execution.
+- All screening targets are Solana mainnet tokens and pools; pool/token addresses throughout are Solana addresses.
+
+## Built during the hackathon (from 1 Dec 2026)
+
+This is a **new, standalone project**, started **8 December 2026** inside the hackathon build window (1–15 Dec 2026). It is not a reskin of any existing project: the codebase, gates, memo format and price-check guard were designed and written for this track. It draws on the author's day-to-day experience screening Solana memecoins — the gate list mirrors the checks a human screener runs before touching a long-tail token — but all code here is new. See [`DESIGN.md`](DESIGN.md) for the architecture and the build roadmap to the 15 Dec deadline.
+
+## Project layout
+
+```
+tailscout.py            entrypoint shim
+src/
+  coingecko_client.py   CoinGecko/GeckoTerminal client (free ⇄ Pro switch)
+  solana_rpc.py         Solana JSON-RPC helpers (mint info, largest accounts)
+  scout.py              SCOUT stage
+  screen.py             SCREEN stage (hard gates)
+  memo.py               MEMO stage (due-diligence memo)
+  pricecheck.py         PRICE-CHECK stage (Jupiter vs CoinGecko)
+  cli.py                argparse CLI
+examples/               real outputs from a live run
+```
+
+## Roadmap (to 15 Dec)
+
+- Telegram front-end: `/screen`, `/memo`, `/pricecheck` in a bot, plus a scheduled scout brief pushed to a channel.
+- Analyst-key pass: enable `top_holders` + megafilter-based scouting.
+- Static dashboard publishing scout/screen results.
+- Demo video (≤ 3 min).
+
+## License
+
+MIT.

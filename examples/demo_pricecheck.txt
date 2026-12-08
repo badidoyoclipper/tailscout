@@ -1,0 +1,12 @@
+=== TailScout — PRICE-CHECK Blip ===
+Token: 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump
+Trade: buy with 0.5 SOL via Jupiter (ExactIn, 50 bps slippage)
+
+CoinGecko market price : $0.00032557  (source: GeckoTerminal public API (CoinGecko onchain, free): GET /networks/solana/tokens/2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump)
+SOL/USD reference      : $59.09  (source: GeckoTerminal public API (CoinGecko onchain, free): GET /networks/solana/tokens/So11111111111111111111111111111111111111112)
+Jupiter implied price  : $0.00032860  (source: Jupiter quote API https://lite-api.jup.ag/swap/v1/quote)
+Tokens received        : 89,908.1056 Blip
+Jupiter price impact   : 2.533%
+Gap vs CoinGecko       : +0.93%  (threshold ±2.0%, block beyond ±4.0%)
+
+VERDICT: OK — execution price is in line with the CoinGecko market price.
