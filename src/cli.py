@@ -13,6 +13,10 @@ import argparse
 import sys
 
 from .coingecko_client import CoinGeckoError
+from .envload import load_dotenv
+
+load_dotenv()
+
 from .memo import build_memo
 from .pricecheck import run_pricecheck
 from .scout import run_scout
