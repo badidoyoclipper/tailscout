@@ -26,6 +26,7 @@ Configuration (.env):
 from __future__ import annotations
 
 import argparse
+import html
 import io
 import os
 import re
@@ -42,18 +43,36 @@ MAX_MESSAGE_CHARS = 3900  # Telegram hard limit is 4096; leave headroom
 ADDRESS_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
 
 HELP_TEXT = (
-    "TailScout — Solana long-tail due diligence, powered by CoinGecko data.\n"
+    "🐾 <b>TailScout</b> — Solana long-tail due diligence, powered by CoinGecko.\n"
     "\n"
-    "/scout [limit] — new & trending pool candidates\n"
-    "/screen <token_address> — hard-gate screen: authorities, liquidity,\n"
-    "    holder concentration, pool activity & age → PASS / WATCH / FAIL\n"
-    "/memo <token_address> — full due-diligence memo (sent as a .md file)\n"
-    "/pricecheck <token_address> <sol_amount> — check a Jupiter quote\n"
-    "    against the CoinGecko market price → OK / WARN / BLOCK\n"
-    "/help — this list\n"
+    "🔎 /scout — fresh &amp; trending pool candidates\n"
+    "🛡 /screen &lt;token&gt; — safety check: can the supply be inflated?\n"
+    "    can holders be frozen? is there real liquidity?\n"
+    "    → verdict 🟢 PASS · 🟡 WATCH · 🔴 FAIL\n"
+    "📄 /memo &lt;token&gt; — full due-diligence memo (sent as a file)\n"
+    "⚖️ /pricecheck &lt;token&gt; &lt;SOL&gt; — is this swap quote fair?\n"
+    "    → verdict ✅ OK · ⚠️ WARN · 🛑 BLOCK\n"
     "\n"
-    "Every number is labelled with the endpoint it came from."
+    "Tap any token address to copy it, then run /screen on it."
 )
+
+STATUS_ICON = {"PASS": "✅", "WARN": "⚠️", "FAIL": "❌"}
+VERDICT_BADGE = {
+    "PASS": "🟢 <b>PASS</b>",
+    "WATCH": "🟡 <b>WATCH</b>",
+    "FAIL": "🔴 <b>FAIL</b>",
+    "OK": "✅ <b>OK</b>",
+    "WARN": "⚠️ <b>WARN</b>",
+    "BLOCK": "🛑 <b>BLOCK</b>",
+}
+GATE_LABEL = {
+    "mint_authority_revoked": "Mint authority",
+    "freeze_authority_revoked": "Freeze authority",
+    "liquidity_floor": "Liquidity",
+    "holder_concentration": "Holder concentration",
+    "pool_activity": "Pool activity",
+    "token_age_sanity": "Pool age",
+}
 
 
 # --------------------------------------------------------------------------
@@ -97,23 +116,99 @@ def parse_command(text: str) -> tuple[str, list[str]]:
     return command, parts[1:]
 
 
+def _sources_block(sources: list[str]) -> str:
+    """Technical provenance, tucked into a collapsed expandable quote."""
+    if not sources:
+        return ""
+    body = "\n".join(html.escape(s) for s in dict.fromkeys(sources))
+    return f'\n\n<blockquote expandable>🔍 Data sources\n{body}</blockquote>'
+
+
 def format_scout_telegram(rows: list[dict], sources: list[str]) -> str:
-    """Compact scout table for a phone screen (the CLI table is too wide)."""
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    lines = [f"TailScout — SCOUT brief ({stamp})", ""]
+    """Pretty scout brief for a phone screen (the CLI table is too wide)."""
+    stamp = datetime.now(timezone.utc).strftime("%d %b %H:%M UTC")
+    lines = [f"🔎 <b>Scout Brief</b> · {stamp}", ""]
     for i, r in enumerate(rows, 1):
-        age = f"{r['age_hours']:.1f}h" if r["age_hours"] is not None else "?"
+        age = f"{r['age_hours']:.0f}h" if r["age_hours"] is not None else "?"
+        badge = "🆕" if r["origin"] == "new" else "🔥"
         lines.append(
-            f"{i}. {r['pool_name']} [{r['origin']}]\n"
-            f"   reserve ${r['reserve_usd']:,.0f} · vol24h ${r['volume_h24']:,.0f} · "
-            f"txns {r['txns_h24']:,} · chg {r['price_change_h24']:+.1f}% · age {age}\n"
-            f"   token: {r['base_token']}"
+            f"{i}. {badge} <b>{html.escape(str(r['pool_name']))}</b>\n"
+            f"💧 ${r['reserve_usd']:,.0f} · 📊 ${r['volume_h24']:,.0f} · "
+            f"🔁 {r['txns_h24']:,} · 📈 {r['price_change_h24']:+.1f}% · ⏳ {age}\n"
+            f"<code>{html.escape(str(r['base_token']))}</code>"
         )
     lines.append("")
-    lines.append("Screen one: /screen <token_address>")
-    lines.append("Sources:")
-    lines += [f"  - {s}" for s in sources]
-    return "\n".join(lines)
+    lines.append("Tap an address to copy it, then /screen it 👆")
+    return "\n".join(lines) + _sources_block(sources)
+
+
+def _gate_short(gate) -> str:
+    """One human line per gate, numbers kept, jargon dropped."""
+    detail = gate.detail or ""
+    if gate.name == "mint_authority_revoked":
+        return {"PASS": "Revoked — supply can't be inflated", "FAIL": "STILL ACTIVE — supply can be inflated!"}.get(gate.status, "Could not verify")
+    if gate.name == "freeze_authority_revoked":
+        return {"PASS": "Revoked — holders can't be frozen", "FAIL": "STILL ACTIVE — holders can be frozen!"}.get(gate.status, "Could not verify")
+    if gate.name == "liquidity_floor":
+        m = re.search(r"reserve \$([\d,]+) vs floor \$([\d,]+)", detail)
+        return f"${m.group(1)} in the top pool (min ${m.group(2)})" if m else detail
+    if gate.name == "pool_activity":
+        m = re.search(r"transactions ([\d,]+).*unique traders ([\d,]+|\?)", detail)
+        return f"{m.group(1)} trades in 24h · {m.group(2)} traders" if m else detail
+    if gate.name == "token_age_sanity":
+        m = re.search(r"([\d.]+) h old", detail)
+        if m:
+            return f"{float(m.group(1)):.0f} hours old"
+        m = re.search(r"only (\d+) minutes old", detail)
+        return f"Only {m.group(1)} minutes old — too fresh to judge" if m else detail
+    if gate.name == "holder_concentration":
+        m = re.search(r"top-10 .*?([\d.]+)% of supply \(cap ([\d.]+)%\)", detail)
+        if m:
+            return f"Top 10 hold {m.group(1)}% of supply (max {float(m.group(2)):.0f}%)"
+        return "Could not verify right now" if gate.status == "WARN" else detail
+    return detail
+
+
+def format_screen_telegram(result) -> str:
+    """Pretty SCREEN verdict from the structured ScreenResult."""
+    passed = sum(1 for g in result.gates if g.status == "PASS")
+    lines = [
+        f"🛡 <b>{html.escape(str(result.name))} ({html.escape(str(result.symbol))})</b>",
+        f"<code>{html.escape(str(result.address))}</code>",
+        "",
+        f"Verdict: {VERDICT_BADGE.get(result.verdict, result.verdict)} — {passed}/{len(result.gates)} checks passed",
+        "",
+    ]
+    for g in result.gates:
+        label = GATE_LABEL.get(g.name, g.name)
+        lines.append(f"{STATUS_ICON.get(g.status, '•')} <b>{label}</b> — {html.escape(_gate_short(g))}")
+    return "\n".join(lines) + _sources_block([g.source for g in result.gates])
+
+
+def format_pricecheck_telegram(raw: str) -> str:
+    """Pretty PRICE-CHECK card, parsed from the CLI text (single source)."""
+    def grab(pattern: str, default: str = "?") -> str:
+        m = re.search(pattern, raw)
+        return m.group(1) if m else default
+
+    symbol = grab(r"PRICE-CHECK (.+?) ===")
+    verdict = grab(r"VERDICT: (\w+)")
+    lines = [
+        f"⚖️ <b>Price Check — {html.escape(symbol)}</b>",
+        "",
+        f"💲 Market price (CoinGecko): <b>${grab(r'CoinGecko market price\s+:\s+\$([\d,.]+)')}</b>",
+        f"🪐 This quote would pay: <b>${grab(r'Jupiter implied price\s+:\s+\$([\d,.]+)')}</b>",
+        f"📈 Difference: <b>{grab(r'Gap vs CoinGecko\s+:\s+([+-][\d.]+%)')}</b>",
+        f"🎯 You'd receive: <b>{grab(r'Tokens received\s+:\s+([\d,.]+)')}</b> {html.escape(symbol)}",
+        f"💥 Price impact: {grab(r'Jupiter price impact\s+:\s+([\d.]+%)')}",
+        "",
+        f"Verdict: {VERDICT_BADGE.get(verdict, verdict)}"
+        + {"OK": " — the quote is in line with the market price.",
+           "WARN": " — the quote drifts from the market price. Review before signing.",
+           "BLOCK": " — do NOT execute at this quote."}.get(verdict, ""),
+    ]
+    sources = re.findall(r"\(source: (.+)\)[ \t]*$", raw, flags=re.M)
+    return "\n".join(lines) + _sources_block(sources)
 
 
 # --------------------------------------------------------------------------
@@ -146,9 +241,15 @@ class TelegramClient:
             raise RuntimeError(f"Telegram getUpdates failed: {payload.get('description', payload)}")
         return payload["result"]
 
-    def send_message(self, chat_id, text: str) -> None:
+    def send_message(self, chat_id, text: str, parse_mode: str | None = None) -> None:
         for chunk in split_message(text):
-            self.call("sendMessage", chat_id=chat_id, text=chunk, disable_web_page_preview=True)
+            params: dict = {"chat_id": chat_id, "text": chunk, "disable_web_page_preview": True}
+            if parse_mode:
+                params["parse_mode"] = parse_mode
+            self.call("sendMessage", **params)
+
+    def send_html(self, chat_id, text: str) -> None:
+        self.send_message(chat_id, text, parse_mode="HTML")
 
     def send_document(self, chat_id, filename: str, content: str, caption: str = "") -> None:
         buf = io.BytesIO(content.encode("utf-8"))
@@ -196,9 +297,9 @@ class Bot:
 
             return _scout
         if name == "screen":
-            from .screen import format_screen, run_screen
+            from .screen import run_screen
 
-            return lambda address: format_screen(run_screen(address))
+            return lambda address: format_screen_telegram(run_screen(address))
         if name == "memo":
             from .memo import build_memo
 
@@ -206,7 +307,7 @@ class Bot:
         if name == "pricecheck":
             from .pricecheck import run_pricecheck
 
-            return run_pricecheck
+            return lambda address, amount: format_pricecheck_telegram(run_pricecheck(address, amount))
         raise KeyError(name)
 
     def _cooldown_ok(self, chat_id) -> bool:
@@ -230,7 +331,7 @@ class Bot:
         command, args = parse_command(text)
         try:
             if command in ("start", "help"):
-                self.client.send_message(chat_id, HELP_TEXT)
+                self.client.send_html(chat_id, HELP_TEXT)
             elif command == "scout":
                 if not self._cooldown_ok(chat_id):
                     self.client.send_message(chat_id, "One moment — commands are rate-limited per chat.")
@@ -242,7 +343,7 @@ class Bot:
                     except ValueError:
                         self.client.send_message(chat_id, "Usage: /scout [limit 1-25]")
                         return
-                self.client.send_message(chat_id, self._stage("scout")(limit))
+                self.client.send_html(chat_id, self._stage("scout")(limit))
             elif command == "screen":
                 if len(args) != 1 or not is_valid_address(args[0]):
                     self.client.send_message(chat_id, "Usage: /screen <token_address> (a Solana address, 32-44 base58 chars)")
@@ -250,7 +351,7 @@ class Bot:
                 if not self._cooldown_ok(chat_id):
                     self.client.send_message(chat_id, "One moment — commands are rate-limited per chat.")
                     return
-                self.client.send_message(chat_id, self._stage("screen")(args[0]))
+                self.client.send_html(chat_id, self._stage("screen")(args[0]))
             elif command == "memo":
                 if len(args) != 1 or not is_valid_address(args[0]):
                     self.client.send_message(chat_id, "Usage: /memo <token_address> (a Solana address, 32-44 base58 chars)")
@@ -260,9 +361,14 @@ class Bot:
                     return
                 memo = self._stage("memo")(args[0])
                 verdict = next((ln.strip() for ln in memo.splitlines() if "Verdict" in ln or "VERDICT" in ln), "")
+                self.client.send_html(
+                    chat_id,
+                    f"📄 <b>Due-diligence memo ready</b>\n<code>{html.escape(args[0])}</code>"
+                    + (f"\n{html.escape(verdict)}" if verdict else ""),
+                )
                 filename = f"tailscout-memo-{args[0][:8]}.md"
                 try:
-                    self.client.send_document(chat_id, filename, memo, caption=f"TailScout memo — {args[0]} {verdict}".strip())
+                    self.client.send_document(chat_id, filename, memo, caption="📄 TailScout memo — full report with data sources")
                 except Exception:
                     # Document upload failed (size/network): fall back to chunks.
                     self.client.send_message(chat_id, memo)
@@ -280,9 +386,9 @@ class Bot:
                 if not self._cooldown_ok(chat_id):
                     self.client.send_message(chat_id, "One moment — commands are rate-limited per chat.")
                     return
-                self.client.send_message(chat_id, self._stage("pricecheck")(args[0], amount))
+                self.client.send_html(chat_id, self._stage("pricecheck")(args[0], amount))
             else:
-                self.client.send_message(chat_id, "Unknown command.\n\n" + HELP_TEXT)
+                self.client.send_html(chat_id, "Unknown command.\n\n" + HELP_TEXT)
         except Exception as exc:  # CoinGecko/RPC/Jupiter errors surface honestly
             self.client.send_message(chat_id, f"TailScout error: {exc}")
 
@@ -303,15 +409,15 @@ def run_brief(client: TelegramClient, chat_id, limit: int = 10) -> str:
         top = rows[0]
         try:
             result = run_screen(top["base_token"])
-            gates = " · ".join(f"{g.name.split('_')[0]}:{g.status}" for g in result.gates)
+            passed = sum(1 for g in result.gates if g.status == "PASS")
             text += (
-                f"\n\nTop candidate screen — {result.name} ({result.symbol}): "
-                f"VERDICT {result.verdict}\n{gates}\n"
-                f"Full screen: /screen {top['base_token']}"
+                f"\n\n🛡 <b>Top candidate — {html.escape(str(result.name))} ({html.escape(str(result.symbol))})</b>\n"
+                f"Verdict: {VERDICT_BADGE.get(result.verdict, result.verdict)} — {passed}/{len(result.gates)} checks passed\n"
+                f"Full check: /screen {top['base_token']}"
             )
         except Exception as exc:
-            text += f"\n\nTop candidate screen unavailable: {exc}"
-    client.send_message(chat_id, text)
+            text += f"\n\nTop candidate screen unavailable: {html.escape(str(exc))}"
+    client.send_html(chat_id, text)
     return text
 
 
