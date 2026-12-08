@@ -19,6 +19,9 @@ Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** trac
 | **SCREEN** | `tailscout screen <address>` | Hard gates: mint authority revoked? freeze authority revoked? liquidity floor? holder concentration cap? minimum pool activity? pool age sanity? Each gate prints PASS/WARN/FAIL, the value, and the endpoint it came from. |
 | **MEMO** | `tailscout memo <address>` | A markdown due-diligence memo: market snapshot, 7-day price history (pool OHLCV), price action & flow, liquidity breakdown, top holders, security flags (authorities, Token-2022 extensions), category comparables + trending-cohort medians, and the SCREEN verdict. Every figure is labelled with its source endpoint. |
 | **PRICE-CHECK** | `tailscout pricecheck <address> <sol_amount>` | Compares a live Jupiter swap quote against CoinGecko's market price and returns OK / WARN / **BLOCK** when the execution price deviates beyond a threshold — an agent checking its own action against grounded data before funds move. |
+| **PATROL** | `tailscout patrol` | The autonomous loop: SCOUT + SCREEN run on the top candidates *without being asked*, every verdict is remembered in `data/patrol_state.json`, and the report flags what is new or changed since the last run. Runs on a 2-hour systemd timer in the author's deployment. |
+
+Real verdicts from live patrol runs (8 Dec 2026): Fartcoin **PASS** — and OFFICIAL TRUMP **FAIL** (holder concentration), Zcash **FAIL** (mint authority still live despite $2.9M liquidity — see `examples/demo_screen_fail.txt`), and a 2 SOL buy of SANTAHAT **BLOCK**ed at +9.65% off market with 53% price impact (see `examples/demo_pricecheck_block.txt`). The gates bite on big names too, not just on memecoins.
 
 ## Setup
 
@@ -40,6 +43,7 @@ python tailscout.py scout
 python tailscout.py screen 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump
 python tailscout.py memo 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump --out memo.md
 python tailscout.py pricecheck 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump 0.5
+python tailscout.py patrol            # autonomous: scout + screen top 5 + diff vs last run
 ```
 
 (Equivalently: `python -m src.cli …`.)
@@ -68,8 +72,10 @@ python tailscout_bot.py                    # long-polling bot (requests only)
 python tailscout_bot.py --brief <chat_id>  # one scheduled scout brief, then exit
 ```
 
-The brief appends a SCREEN verdict for the top scout candidate, so a
-scheduled push is a decision, not just a list. An optional
+The brief is a full PATROL run — the top candidates arrive already
+screened, with verdict badges and 🆕/🔁 change markers against the
+remembered state — so a scheduled push is a set of decisions, not just a
+list. An optional
 `TELEGRAM_ALLOWED_CHAT_IDS` allowlist restricts the bot to the operator's
 chats, and heavy commands are rate-limited per chat. The bot calls the
 same stage functions as the CLI (`run_scout` / `run_screen` /
@@ -113,16 +119,18 @@ src/
   screen.py             SCREEN stage (hard gates)
   memo.py               MEMO stage (due-diligence memo)
   pricecheck.py         PRICE-CHECK stage (Jupiter vs CoinGecko)
+  patrol.py             PATROL loop (scout + auto-screen + verdict memory)
   cli.py                argparse CLI
 examples/               real outputs from a live run
 ```
 
 ## Roadmap (to 15 Dec)
 
-- Telegram front-end: `/screen`, `/memo`, `/pricecheck` in a bot, plus a scheduled scout brief pushed to a channel.
-- Analyst-key pass: enable `top_holders` + megafilter-based scouting.
-- Static dashboard publishing scout/screen results.
-- Demo video (≤ 3 min).
+- ~~Telegram front-end~~ — done 8 Dec: live as @sibondet_bot, plus PATROL briefs.
+- ~~Autonomous patrol~~ — done 8 Dec: 2-hour timer, verdict memory, change detection.
+- ~~Analyst-key pass~~ — done 8 Dec: `top_holders` live via the Pro client.
+- Static dashboard publishing patrol history + screen verdicts.
+- Demo video (≤ 3 min), ending on a PRICE-CHECK BLOCK.
 
 ## License
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TailScout patrol every 2 hours
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=2h
+Persistent=true
+Unit=tailscout-patrol.service
+
+[Install]
+WantedBy=timers.target

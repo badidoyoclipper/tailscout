@@ -1,0 +1,12 @@
+=== TailScout — PRICE-CHECK SANTAHAT ===
+Token: EwjU9QTynqmxANfUbYQL2XQAQsK3717UQRM6j8KdpCep
+Trade: buy with 2.0 SOL via Jupiter (ExactIn, 50 bps slippage)
+
+CoinGecko market price : $0.00007224  (source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/EwjU9QTynqmxANfUbYQL2XQAQsK3717UQRM6j8KdpCep)
+SOL/USD reference      : $59.09  (source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/So11111111111111111111111111111111111111112)
+Jupiter implied price  : $0.00007921  (source: Jupiter quote API https://lite-api.jup.ag/swap/v1/quote)
+Tokens received        : 1,491,956.0779 SANTAHAT
+Jupiter price impact   : 53.115%
+Gap vs CoinGecko       : +9.65%  (threshold ±2.0%, block beyond ±4.0%)
+
+VERDICT: BLOCK — DO NOT execute at this quote; price deviates too far from the CoinGecko market price.

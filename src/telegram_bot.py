@@ -185,6 +185,40 @@ def format_screen_telegram(result) -> str:
     return "\n".join(lines) + _sources_block([g.source for g in result.gates])
 
 
+def format_patrol_telegram(report) -> str:
+    """Pretty PATROL brief: every top candidate, already screened."""
+    stamp = datetime.now(timezone.utc).strftime("%d %b %H:%M UTC")
+    lines = [
+        f"🌅 <b>Patrol Brief</b> · {stamp}",
+        f"Scouted {report.candidates_seen} candidates — top {len(report.screened)} screened automatically.",
+        "",
+    ]
+    for i, e in enumerate(report.screened, 1):
+        badge = VERDICT_BADGE.get(e.verdict, f"<b>{html.escape(e.verdict)}</b>")
+        marker = ""
+        if e.change == "new":
+            marker = " 🆕"
+        elif e.change:
+            marker = f" 🔁 {html.escape(e.change)}"
+        lines.append(
+            f"{i}. <b>{html.escape(str(e.name))} ({html.escape(str(e.symbol))})</b>{marker}\n"
+            f"Verdict: {badge} · 💧 ${e.reserve_usd:,.0f}"
+        )
+        if e.verdict == "ERROR":
+            lines.append(f"⚠️ Screen error: {html.escape(e.error[:120])}")
+        else:
+            failed = [GATE_LABEL.get(n, n) for n, s in e.gates.items() if s == "FAIL"]
+            warned = [GATE_LABEL.get(n, n) for n, s in e.gates.items() if s == "WARN"]
+            if failed:
+                lines.append(f"❌ Failed: {', '.join(failed)}")
+            if warned:
+                lines.append(f"⚠️ Warned: {', '.join(warned)}")
+        lines.append(f"<code>{html.escape(str(e.address))}</code>")
+    lines.append("")
+    lines.append("Full check on any of them: /screen &lt;address&gt;")
+    return "\n".join(lines) + _sources_block(report.sources)
+
+
 def format_pricecheck_telegram(raw: str) -> str:
     """Pretty PRICE-CHECK card, parsed from the CLI text (single source)."""
     def grab(pattern: str, default: str = "?") -> str:
@@ -329,6 +363,7 @@ class Bot:
             return
 
         command, args = parse_command(text)
+        print(f"[tailscout-bot] chat {chat_id} command /{command}", file=sys.stderr)
         try:
             if command in ("start", "help"):
                 self.client.send_html(chat_id, HELP_TEXT)
@@ -397,26 +432,12 @@ class Bot:
 # Brief mode + polling loop
 # --------------------------------------------------------------------------
 
-def run_brief(client: TelegramClient, chat_id, limit: int = 10) -> str:
-    """Build one scout brief, append the top candidate's screen verdict, send it."""
-    from .coingecko_client import CoinGeckoClient
-    from .scout import collect_candidates
-    from .screen import run_screen
+def run_brief(client: TelegramClient, chat_id, limit: int = 15, screen_top: int = 5) -> str:
+    """Run one PATROL (scout + auto-screen top candidates) and send the brief."""
+    from .patrol import run_patrol
 
-    rows, sources = collect_candidates(CoinGeckoClient(), limit=limit)
-    text = format_scout_telegram(rows, sources)
-    if rows:
-        top = rows[0]
-        try:
-            result = run_screen(top["base_token"])
-            passed = sum(1 for g in result.gates if g.status == "PASS")
-            text += (
-                f"\n\n🛡 <b>Top candidate — {html.escape(str(result.name))} ({html.escape(str(result.symbol))})</b>\n"
-                f"Verdict: {VERDICT_BADGE.get(result.verdict, result.verdict)} — {passed}/{len(result.gates)} checks passed\n"
-                f"Full check: /screen {top['base_token']}"
-            )
-        except Exception as exc:
-            text += f"\n\nTop candidate screen unavailable: {html.escape(str(exc))}"
+    report = run_patrol(scout_limit=limit, screen_top=screen_top)
+    text = format_patrol_telegram(report)
     client.send_html(chat_id, text)
     return text
 
@@ -464,9 +485,17 @@ def _surrogate_token() -> str:
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     parser = argparse.ArgumentParser(prog="tailscout-bot", description="TailScout Telegram front-end")
-    parser.add_argument("--brief", metavar="CHAT_ID", help="send one scheduled scout brief to this chat and exit")
-    parser.add_argument("--limit", type=int, default=10, help="scout limit for --brief (default 10)")
+    parser.add_argument("--brief", metavar="CHAT_ID", help="run one patrol and send its brief to this chat, then exit")
+    parser.add_argument("--patrol", action="store_true", help="run one patrol, record state/history and print the report (no Telegram send, no token needed)")
+    parser.add_argument("--limit", type=int, default=15, help="scout limit for patrol/brief (default 15)")
+    parser.add_argument("--screen-top", type=int, default=5, help="candidates screened per patrol (default 5)")
     args = parser.parse_args(argv)
+
+    if args.patrol:
+        from .patrol import format_patrol, run_patrol
+
+        print(format_patrol(run_patrol(scout_limit=args.limit, screen_top=args.screen_top)))
+        return 0
 
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
@@ -478,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     client = TelegramClient(token)
     if args.brief:
-        run_brief(client, args.brief, limit=max(1, min(25, args.limit)))
+        run_brief(client, args.brief, limit=max(1, min(25, args.limit)), screen_top=max(1, min(10, args.screen_top)))
         print(f"[tailscout-bot] brief sent to chat {args.brief}")
         return 0
     me = None

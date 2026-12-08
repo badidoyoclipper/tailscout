@@ -95,9 +95,14 @@ All thresholds are env-overridable (see `.env.example`).
 
 - **8 Dec (done):** v1 scaffold + working core — client (free⇄Pro), RPC
   helpers, all four stages, CLI, real end-to-end demo in `examples/`.
-- **9–10 Dec:** Telegram front-end (bot commands + scheduled scout
-  brief); claim the complimentary Analyst key (form closes 12 Dec) and
-  switch on `top_holders` + higher rate limits.
+- **8 Dec (done, ahead of plan):** Telegram front-end live (@sibondet_bot,
+  bot commands + patrol brief); Analyst key claimed and active —
+  `top_holders` + higher rate limits on. PATROL loop added: scout +
+  auto-screen top 5 every 2 h (systemd timer), verdict memory in
+  `data/patrol_state.json`, change detection between runs. First live
+  patrol: Fartcoin PASS, TRUMP FAIL (holders), ZEC FAIL (live mint
+  authority), CATE PASS, AVA FAIL (holders); a real PRICE-CHECK BLOCK
+  captured (SANTAHAT, +9.65% gap, 53% impact) — both in `examples/`.
 - **11–12 Dec:** static dashboard (GitHub Pages) rendering the latest
   scout table + screen verdicts; polish memo formatting.
 - **13 Dec:** record the ≤3-minute demo video (one live token through
