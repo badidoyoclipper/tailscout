@@ -11,7 +11,7 @@ against hard safety gates, and refuses trades that don't check out
 ## Links (fill in before submitting)
 
 - GitHub repo: https://github.com/badidoyoclipper/tailscout
-- Demo video (2:21): `<PASTE VIDEO URL>`
+- Demo video (2:21): https://youtu.be/g5lw0JV6Nxw
 - Live Telegram bot: https://t.me/sibondet_bot
 - Dashboard: https://badidoyoclipper.github.io/tailscout/dashboard/
 
