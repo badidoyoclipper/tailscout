@@ -20,6 +20,15 @@ Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** trac
 
 Real verdicts from live patrol runs: Fartcoin **PASS** — and OFFICIAL TRUMP **FAIL** (holder concentration), Zcash **FAIL** (mint authority still live despite $3.0M liquidity — see `examples/demo_screen_fail.txt`), Ponke **FAIL** (mint authority + holder concentration), and price-check **BLOCK**s at +9.65% (53% price impact) and +4.20% off market (see `examples/demo_pricecheck_block.txt`). The gates bite on big names too, not just on memecoins. On 12 Dec the patrol flagged four verdict changes (WATCH → PASS) between consecutive runs — the change detection doing its job.
 
+## Screenshots
+
+From the demo video, rendered from live 12 Dec 2026 data (patrol verdicts,
+a hard-gate FAIL, and a price-check BLOCK):
+
+![Patrol — autonomous verdicts with change detection](examples/screenshot_patrol.png)
+![Screen — Zcash FAILs on live mint authority despite $3.0M liquidity](examples/screenshot_screen_fail.png)
+![Price-check — BLOCK at +4.20% above CoinGecko market price](examples/screenshot_pricecheck_block.png)
+
 ## Setup
 
 Requirements: Python 3.10+ and `requests`. No API key is needed to run — TailScout starts on the free GeckoTerminal public API (CoinGecko's onchain API).
