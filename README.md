@@ -129,7 +129,7 @@ examples/               real outputs from a live run
 - ~~Telegram front-end~~ — done 8 Dec: live as @sibondet_bot, plus PATROL briefs.
 - ~~Autonomous patrol~~ — done 8 Dec: 2-hour timer, verdict memory, change detection.
 - ~~Analyst-key pass~~ — done 8 Dec: `top_holders` live via the Pro client.
-- Static dashboard publishing patrol history + screen verdicts.
+- ~~Static dashboard~~ — done 12 Dec: `dashboard/index.html`, one self-contained file (no JS, no external requests) rendering patrol stats, the latest patrol, every tracked token with per-gate dots, and full run history with flagged verdict changes. Regenerated automatically after every patrol run; host it anywhere static (GitHub Pages-ready).
 - ~~Demo video~~ — done 12 Dec: 2:21, narrated, captions burned in, built from that morning's live patrol + fresh SCREEN PASS/FAIL + a fresh PRICE-CHECK BLOCK (+4.20%). Render script and captured outputs in `demo/`.
 
 ## License

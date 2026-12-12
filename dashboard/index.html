@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailScout — patrol dashboard</title>
+<meta name="description" content="TailScout: autonomous due diligence for Solana's long tail, grounded in CoinGecko data. Live patrol verdicts, hard-gate screens, verdict-change detection.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f14;color:#e8eef2;font:16px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 64px}
+.topbar{height:6px;background:#2ecc71}
+header{padding:56px 0 8px}
+h1{font-size:56px;letter-spacing:-1px}
+.tag{color:#8a97a5;font-size:20px;margin-top:6px}
+.tag b{color:#2ecc71}
+.meta{color:#8a97a5;font-size:14px;margin-top:14px}
+h2{font-size:26px;margin:48px 0 6px}
+.sub{color:#8a97a5;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px}
+.stat{background:#121922;border:1px solid #2a3644;border-radius:16px;padding:18px}
+.stat .n{font-size:36px;font-weight:700}
+.stat .l{color:#8a97a5;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.panel{background:#121922;border:1px solid #2a3644;border-radius:16px;padding:8px 22px}
+table{width:100%;border-collapse:collapse}
+th{color:#8a97a5;font-size:12px;text-transform:uppercase;letter-spacing:.08em;text-align:left;padding:14px 10px 10px}
+td{padding:13px 10px;border-top:1px solid #1d2733;vertical-align:middle}
+.name{font-weight:700}
+.sym{color:#8a97a5;font-weight:400}
+.addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+a{color:#3498db;text-decoration:none}
+a:hover{text-decoration:underline}
+.badge{display:inline-block;padding:3px 14px;border-radius:999px;font-weight:700;font-size:13px;color:#0a0e12}
+.PASS{background:#2ecc71}.FAIL{background:#e74c3c}.WATCH{background:#f1c40f}.ERROR{background:#8a97a5}
+.change{color:#f1c40f;font-size:14px}
+.failed{color:#e74c3c;font-size:14px}
+.dots{white-space:nowrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dPASS{background:#2ecc71}.dFAIL{background:#e74c3c}.dWATCH{background:#f1c40f}.dERROR{background:#8a97a5}
+.gatelegend{color:#8a97a5;font-size:13px;margin-top:10px}
+.run{padding:16px 0;border-top:1px solid #1d2733}
+.run:first-child{border-top:none}
+.run .when{font-weight:700}
+.run .seen{color:#8a97a5;font-size:14px}
+.chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0b0f14;border:1px solid #2a3644;border-radius:999px;padding:5px 6px 5px 14px;font-size:14px}
+.chip .badge{margin-left:8px}
+.chip .change{margin-left:8px}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stage{background:#121922;border:1px solid #2a3644;border-radius:16px;padding:18px}
+.stage h3{color:#2ecc71;font-size:15px;letter-spacing:.06em;margin-bottom:8px}
+.stage p{color:#c6d0da;font-size:14px}
+footer{color:#8a97a5;font-size:14px;margin-top:56px;border-top:1px solid #1d2733;padding-top:22px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#121922;padding:2px 7px;border-radius:6px}
+@media(max-width:720px){h1{font-size:40px}.hideS{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar"></div>
+<div class="wrap">
+<header>
+<h1>TailScout</h1>
+<p class="tag">Autonomous due diligence for Solana's long tail — <b>powered by CoinGecko data</b></p>
+<p class="meta">Patrol runs every 2 hours: scout trending + newest pools, screen the top candidates
+against six hard gates, remember every verdict, flag every change.
+Dashboard regenerated 12 Dec 2026 · 02:45 UTC.</p>
+</header>
+
+<div class="stats">
+<div class="stat"><div class="n">4</div><div class="l">Patrol runs</div></div>
+<div class="stat"><div class="n">9</div><div class="l">Tokens tracked</div></div>
+<div class="stat"><div class="n" style="color:#2ecc71">5</div><div class="l">Pass</div></div>
+<div class="stat"><div class="n" style="color:#f1c40f">0</div><div class="l">Watch</div></div>
+<div class="stat"><div class="n" style="color:#e74c3c">4</div><div class="l">Fail</div></div>
+<div class="stat"><div class="n">14</div><div class="l">Changes flagged</div></div>
+</div>
+
+<h2>Latest patrol</h2>
+<p class="sub">12 Dec 2026 · 02:27 UTC · 15 candidates scouted from CoinGecko trending + new pools, top screened below.</p>
+<div class="panel"><table>
+<tr><th>Token</th><th>Verdict</th><th>Pool reserve</th><th class="hideS">Gates</th><th>Change</th></tr>
+<tr><td><span class="name">Catecoin</span> <span class="sym">(CATE)</span></td><td><span class="badge PASS">PASS</span></td><td>$1,228,482</td><td class="hideS"></td><td><span class="change">WATCH -&gt; PASS</span></td></tr><tr><td><span class="name">Ponke</span> <span class="sym">(PONKE)</span></td><td><span class="badge FAIL">FAIL</span></td><td>$975,812</td><td class="hideS"><span class="failed">failed: mint, holders</span></td><td></td></tr><tr><td><span class="name">STONK</span> <span class="sym">(STONK)</span></td><td><span class="badge PASS">PASS</span></td><td>$956,099</td><td class="hideS"></td><td><span class="change">WATCH -&gt; PASS</span></td></tr><tr><td><span class="name">Claudia</span> <span class="sym">(CLAUDIA)</span></td><td><span class="badge PASS">PASS</span></td><td>$498,020</td><td class="hideS"></td><td><span class="change">WATCH -&gt; PASS</span></td></tr><tr><td><span class="name">Super Inu</span> <span class="sym">(SI)</span></td><td><span class="badge PASS">PASS</span></td><td>$462,169</td><td class="hideS"></td><td><span class="change">WATCH -&gt; PASS</span></td></tr>
+</table></div>
+
+<h2>All tracked tokens</h2>
+<p class="sub">Every token the patrol has screened, with its latest verdict and per-gate results.</p>
+<div class="panel"><table>
+<tr><th>Token</th><th>Verdict</th><th>Gates</th><th>Pool reserve</th><th class="hideS">First seen</th><th class="hideS">Last seen</th></tr>
+<tr><td><span class="name">Catecoin</span> <span class="sym">(CATE)</span><br><a class="addr" href="https://solscan.io/token/Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump">Ai66…pump</a></td><td><span class="badge PASS">PASS</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$1,228,482</td><td class="hideS">08 Dec 2026 · 01:25 UTC</td><td class="hideS">12 Dec 2026 · 02:27 UTC</td></tr><tr><td><span class="name">Ponke</span> <span class="sym">(PONKE)</span><br><a class="addr" href="https://solscan.io/token/5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC">5z3E…mrRC</a></td><td><span class="badge FAIL">FAIL</span></td><td><span class="dots"><span class="dot dFAIL" title="Mint: FAIL"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dFAIL" title="Holders: FAIL"></span></span></td><td>$975,812</td><td class="hideS">12 Dec 2026 · 02:26 UTC</td><td class="hideS">12 Dec 2026 · 02:27 UTC</td></tr><tr><td><span class="name">STONK</span> <span class="sym">(STONK)</span><br><a class="addr" href="https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx">6GmA…UNgx</a></td><td><span class="badge PASS">PASS</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$956,099</td><td class="hideS">12 Dec 2026 · 02:26 UTC</td><td class="hideS">12 Dec 2026 · 02:27 UTC</td></tr><tr><td><span class="name">Claudia</span> <span class="sym">(CLAUDIA)</span><br><a class="addr" href="https://solscan.io/token/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM">2j5S…W2ZM</a></td><td><span class="badge PASS">PASS</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$498,020</td><td class="hideS">12 Dec 2026 · 02:26 UTC</td><td class="hideS">12 Dec 2026 · 02:27 UTC</td></tr><tr><td><span class="name">Super Inu</span> <span class="sym">(SI)</span><br><a class="addr" href="https://solscan.io/token/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP">DEW9…8WDP</a></td><td><span class="badge PASS">PASS</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$462,169</td><td class="hideS">12 Dec 2026 · 02:26 UTC</td><td class="hideS">12 Dec 2026 · 02:27 UTC</td></tr><tr><td><span class="name">Fartcoin</span> <span class="sym">(Fartcoin)</span><br><a class="addr" href="https://solscan.io/token/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump">9BB6…pump</a></td><td><span class="badge PASS">PASS</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$3,686,796</td><td class="hideS">08 Dec 2026 · 01:25 UTC</td><td class="hideS">08 Dec 2026 · 01:27 UTC</td></tr><tr><td><span class="name">OFFICIAL TRUMP</span> <span class="sym">(TRUMP)</span><br><a class="addr" href="https://solscan.io/token/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN">6p6x…GiPN</a></td><td><span class="badge FAIL">FAIL</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dFAIL" title="Holders: FAIL"></span></span></td><td>$3,296,664</td><td class="hideS">08 Dec 2026 · 01:25 UTC</td><td class="hideS">08 Dec 2026 · 01:27 UTC</td></tr><tr><td><span class="name">Zcash</span> <span class="sym">(ZEC)</span><br><a class="addr" href="https://solscan.io/token/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS">A7bd…QXaS</a></td><td><span class="badge FAIL">FAIL</span></td><td><span class="dots"><span class="dot dFAIL" title="Mint: FAIL"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dPASS" title="Holders: PASS"></span></span></td><td>$2,768,903</td><td class="hideS">08 Dec 2026 · 01:25 UTC</td><td class="hideS">08 Dec 2026 · 01:27 UTC</td></tr><tr><td><span class="name">Ava AI</span> <span class="sym">(AVA)</span><br><a class="addr" href="https://solscan.io/token/DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump">DKu9…pump</a></td><td><span class="badge FAIL">FAIL</span></td><td><span class="dots"><span class="dot dPASS" title="Mint: PASS"></span><span class="dot dPASS" title="Freeze: PASS"></span><span class="dot dPASS" title="Liquidity: PASS"></span><span class="dot dPASS" title="Activity: PASS"></span><span class="dot dPASS" title="Age: PASS"></span><span class="dot dFAIL" title="Holders: FAIL"></span></span></td><td>$950,978</td><td class="hideS">08 Dec 2026 · 01:25 UTC</td><td class="hideS">08 Dec 2026 · 01:27 UTC</td></tr>
+</table>
+<p class="gatelegend">Gate dots, left to right: Mint · Freeze · Liquidity · Activity · Age · Holders. Hover a dot for its status.</p>
+</div>
+
+<h2>Patrol history</h2>
+<p class="sub">Every run, newest first. Verdict changes are flagged automatically — the agent notices when a token's safety profile moves.</p>
+<div class="panel"><div class="run"><span class="when">12 Dec 2026 · 02:27 UTC</span> <span class="seen">· 15 candidates scouted, top 5 screened</span><div class="chips"><span class="chip">CATE<span class="badge PASS">PASS</span><span class="change">WATCH -&gt; PASS</span></span><span class="chip">PONKE<span class="badge FAIL">FAIL</span></span><span class="chip">STONK<span class="badge PASS">PASS</span><span class="change">WATCH -&gt; PASS</span></span><span class="chip">CLAUDIA<span class="badge PASS">PASS</span><span class="change">WATCH -&gt; PASS</span></span><span class="chip">SI<span class="badge PASS">PASS</span><span class="change">WATCH -&gt; PASS</span></span></div></div><div class="run"><span class="when">12 Dec 2026 · 02:26 UTC</span> <span class="seen">· 15 candidates scouted, top 5 screened</span><div class="chips"><span class="chip">CATE<span class="badge WATCH">WATCH</span><span class="change">PASS -&gt; WATCH</span></span><span class="chip">PONKE<span class="badge FAIL">FAIL</span><span class="change">new</span></span><span class="chip">STONK<span class="badge WATCH">WATCH</span><span class="change">new</span></span><span class="chip">CLAUDIA<span class="badge WATCH">WATCH</span><span class="change">new</span></span><span class="chip">SI<span class="badge WATCH">WATCH</span><span class="change">new</span></span></div></div><div class="run"><span class="when">08 Dec 2026 · 01:27 UTC</span> <span class="seen">· 15 candidates scouted, top 5 screened</span><div class="chips"><span class="chip">Fartcoin<span class="badge PASS">PASS</span></span><span class="chip">TRUMP<span class="badge FAIL">FAIL</span></span><span class="chip">ZEC<span class="badge FAIL">FAIL</span></span><span class="chip">CATE<span class="badge PASS">PASS</span></span><span class="chip">AVA<span class="badge FAIL">FAIL</span></span></div></div><div class="run"><span class="when">08 Dec 2026 · 01:25 UTC</span> <span class="seen">· 15 candidates scouted, top 5 screened</span><div class="chips"><span class="chip">Fartcoin<span class="badge PASS">PASS</span><span class="change">new</span></span><span class="chip">TRUMP<span class="badge FAIL">FAIL</span><span class="change">new</span></span><span class="chip">ZEC<span class="badge FAIL">FAIL</span><span class="change">new</span></span><span class="chip">CATE<span class="badge PASS">PASS</span><span class="change">new</span></span><span class="chip">AVA<span class="badge FAIL">FAIL</span><span class="change">new</span></span></div></div></div>
+
+<h2>How it works</h2>
+<p class="sub">Five stages, one rule: every number carries the endpoint it came from. No data, no number — TailScout never estimates.</p>
+<div class="stages">
+<div class="stage"><h3>SCOUT</h3><p>CoinGecko trending + newest Solana pools, ranked by reserve and activity.</p></div>
+<div class="stage"><h3>SCREEN</h3><p>Six hard gates: mint &amp; freeze authority proven on-chain, liquidity floor, pool activity, pool age, holder concentration. One failure fails everything — gates, not scores.</p></div>
+<div class="stage"><h3>MEMO</h3><p>A due-diligence memo per token, every figure source-labelled with the CoinGecko endpoint behind it.</p></div>
+<div class="stage"><h3>PRICE-CHECK</h3><p>Before any trade, the executable Jupiter quote is compared to CoinGecko's market price. Too far off? The agent blocks its own trade.</p></div>
+<div class="stage"><h3>PATROL</h3><p>The autonomous loop behind this page: scout, screen, remember, diff, report — every 2 hours, unattended.</p></div>
+</div>
+
+<footer>
+<p>Live in Telegram: <a href="https://t.me/sibondet_bot">@sibondet_bot</a> — <code>/scout</code> <code>/screen</code> <code>/memo</code> <code>/pricecheck</code></p>
+<p style="margin-top:10px">Data sources: CoinGecko Pro API (trending_pools, new_pools, token pools, top_holders),
+Solana RPC mint accounts, Jupiter quote API. Built for the Superteam Earn “Long Tail: AI Agents with CoinGecko Data” track.</p>
+</footer>
+</div>
+</body>
+</html>

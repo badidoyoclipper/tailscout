@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     p_patrol.add_argument("--limit", type=int, default=15, help="scout candidates to consider")
     p_patrol.add_argument("--screen-top", type=int, default=5, help="how many top candidates to screen")
 
+    sub.add_parser("dashboard", help="regenerate the static dashboard (dashboard/index.html) from patrol state + history")
+
     args = parser.parse_args(argv)
 
     try:
@@ -66,6 +68,10 @@ def main(argv: list[str] | None = None) -> int:
             print(run_pricecheck(args.address, args.amount, args.threshold))
         elif args.command == "patrol":
             print(format_patrol(run_patrol(scout_limit=args.limit, screen_top=args.screen_top)))
+        elif args.command == "dashboard":
+            from .dashboard import build_dashboard
+
+            print(f"dashboard written to {build_dashboard()}")
     except (CoinGeckoError, SolanaRPCError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

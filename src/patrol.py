@@ -145,6 +145,12 @@ def run_patrol(
 
     save_state(state, state_path)
     append_history(report, history_path)
+    try:  # keep the static dashboard in sync; never fail a patrol over it
+        from .dashboard import build_dashboard
+
+        build_dashboard(state_path=state_path, history_path=history_path)
+    except Exception:
+        pass
     return report
 
 
