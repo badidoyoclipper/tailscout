@@ -1,0 +1,23 @@
+=== TailScout — SCREEN Zcash (ZEC) ===
+Token: A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS
+
+[FAIL] mint_authority_revoked
+       mintAuthority STILL LIVE: FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds (supply can be inflated)
+       source: Solana RPC getAccountInfo (https://api.mainnet-beta.solana.com)
+[PASS] freeze_authority_revoked
+       freezeAuthority is null (revoked — holder accounts cannot be frozen)
+       source: Solana RPC getAccountInfo (https://api.mainnet-beta.solana.com)
+[PASS] liquidity_floor
+       top pool (ZEC / USDC) reserve $3,047,105 vs floor $10,000
+       source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS/pools
+[PASS] pool_activity
+       top pool h24 transactions 13,763 (buys 6786, sells 6977) vs minimum 100; unique traders 528
+       source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS/pools
+[PASS] token_age_sanity
+       top pool created 2026-05-01T00:05:06Z — 5402.5 h old
+       source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS/pools
+[PASS] holder_concentration
+       top-10 holders control 36.9% of supply (cap 50%)
+       source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS/top_holders
+
+VERDICT: FAIL

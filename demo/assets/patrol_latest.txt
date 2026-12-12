@@ -1,0 +1,40 @@
+=== TailScout — PATROL 2026-12-08T01:27:09Z ===
+Scouted 15 candidates; screened top 5.
+
+1. Fartcoin (Fartcoin) — PASS · reserve $3,686,796 · trending
+   token: 9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump
+2. OFFICIAL TRUMP (TRUMP) — FAIL · reserve $3,296,664 · trending
+   failed: holder_concentration
+   token: 6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN
+3. Zcash (ZEC) — FAIL · reserve $2,768,903 · trending
+   failed: mint_authority_revoked
+   token: A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS
+4. Catecoin (CATE) — PASS · reserve $1,213,294 · trending
+   token: Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump
+5. Ava AI (AVA) — FAIL · reserve $950,978 · trending
+   failed: holder_concentration
+   token: DKu9kykSfbN5LBfFXtNNDPaX35o4Fv6vJ9FKk7pZpump
+
+Changes this run: 0
+Sources:
+  - CoinGecko Pro API (Analyst key): GET /networks/solana/trending_pools
+  - CoinGecko Pro API (Analyst key): GET /networks/solana/new_pools
+=== TailScout — PATROL 2026-12-12T02:27:52Z ===
+Scouted 15 candidates; screened top 5.
+
+1. Catecoin (CATE) — PASS [verdict: WATCH -> PASS] · reserve $1,228,482 · trending
+   token: Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump
+2. Ponke (PONKE) — FAIL · reserve $975,812 · trending
+   failed: mint_authority_revoked, holder_concentration
+   token: 5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC
+3. STONK (STONK) — PASS [verdict: WATCH -> PASS] · reserve $956,099 · trending
+   token: 6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx
+4. Claudia (CLAUDIA) — PASS [verdict: WATCH -> PASS] · reserve $498,020 · trending
+   token: 2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM
+5. Super Inu (SI) — PASS [verdict: WATCH -> PASS] · reserve $462,169 · trending
+   token: DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP
+
+Changes this run: 4
+Sources:
+  - CoinGecko Pro API (Analyst key): GET /networks/solana/trending_pools
+  - CoinGecko Pro API (Analyst key): GET /networks/solana/new_pools

@@ -130,7 +130,7 @@ examples/               real outputs from a live run
 - ~~Autonomous patrol~~ — done 8 Dec: 2-hour timer, verdict memory, change detection.
 - ~~Analyst-key pass~~ — done 8 Dec: `top_holders` live via the Pro client.
 - Static dashboard publishing patrol history + screen verdicts.
-- Demo video (≤ 3 min), ending on a PRICE-CHECK BLOCK.
+- ~~Demo video~~ — done 12 Dec: 2:21, narrated, captions burned in, built from that morning's live patrol + fresh SCREEN PASS/FAIL + a fresh PRICE-CHECK BLOCK (+4.20%). Render script and captured outputs in `demo/`.
 
 ## License
 

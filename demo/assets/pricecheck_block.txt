@@ -1,0 +1,12 @@
+=== TailScout — PRICE-CHECK SOMETHING ===
+Token: 7RLpmEMdsnMD3KAGSnMCZpzGd5sTBc9nTQynFse1VA87
+Trade: buy with 2.0 SOL via Jupiter (ExactIn, 50 bps slippage)
+
+CoinGecko market price : $0.00000942  (source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/7RLpmEMdsnMD3KAGSnMCZpzGd5sTBc9nTQynFse1VA87)
+SOL/USD reference      : $57.68  (source: CoinGecko Pro API (Analyst key): GET /networks/solana/tokens/So11111111111111111111111111111111111111112)
+Jupiter implied price  : $0.00000981  (source: Jupiter quote API https://lite-api.jup.ag/swap/v1/quote)
+Tokens received        : 11,755,591.8618 SOMETHING
+Jupiter price impact   : 2.420%
+Gap vs CoinGecko       : +4.20%  (threshold ±2.0%, block beyond ±4.0%)
+
+VERDICT: BLOCK — DO NOT execute at this quote; price deviates too far from the CoinGecko market price.

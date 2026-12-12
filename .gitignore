@@ -6,3 +6,8 @@ venv/
 *.log
 data/
 .DS_Store
+
+# Demo video renders (regenerable via demo/render_demo.py)
+demo/*.mp4
+demo/frames/
+demo/assets/*.mp3
