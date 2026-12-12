@@ -4,6 +4,9 @@
 
 TailScout watches the long tail of Solana markets — the thousands of new pools that appear every day — screens them against hard safety gates, writes a due-diligence memo for any token where **every number is traceable to the endpoint it came from**, and guards swaps by checking a Jupiter quote against CoinGecko's market price before any trade is signed.
 
+
+**Live:** [dashboard](https://badidoyoclipper.github.io/tailscout/dashboard/) · [Telegram bot @sibondet_bot](https://t.me/sibondet_bot) · [demo video (2:21)](https://youtu.be/g5lw0JV6Nxw)
+
 Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** track (CoinGecko × Superteam hackathon).
 
 > Real outputs from live runs are in [`examples/`](examples/): a PASS screen, a FAIL screen (Zcash, mint authority live), a memo, a price-check, a price-check **BLOCK**, and a patrol report — all generated against live mainnet data.

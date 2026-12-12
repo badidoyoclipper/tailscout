@@ -22,5 +22,7 @@ Environment=REQUESTS_CA_BUNDLE=/run/hatch/egress-tls/ca-bundle.pem
 Environment=CURL_CA_BUNDLE=/run/hatch/egress-tls/ca-bundle.pem
 Environment=NODE_USE_ENV_PROXY=1
 ExecStart=/usr/bin/python3 -u tailscout_bot.py --patrol
+# Keep the public GitHub Pages dashboard current; '-' = failure never fails patrol.
+ExecStartPost=-/bin/bash /home/hatch/workspace/longtail-agent/scripts/publish_dashboard.sh
 StandardOutput=append:/home/hatch/workspace/longtail-agent/patrol.log
 StandardError=append:/home/hatch/workspace/longtail-agent/patrol.log
