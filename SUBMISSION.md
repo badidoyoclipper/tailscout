@@ -10,10 +10,10 @@ against hard safety gates, and refuses trades that don't check out
 
 ## Links (fill in before submitting)
 
-- GitHub repo: `<PASTE GITHUB URL>`
+- GitHub repo: https://github.com/badidoyoclipper/tailscout
 - Demo video (2:21): `<PASTE VIDEO URL>`
 - Live Telegram bot: https://t.me/sibondet_bot
-- Dashboard: `<GITHUB PAGES URL>/dashboard/` (after enabling Pages)
+- Dashboard: https://badidoyoclipper.github.io/tailscout/dashboard/
 
 ## Description (paste-ready)
 
@@ -67,7 +67,7 @@ Built from scratch during the hackathon (started 8 Dec 2026). Python,
 
 1. Telegram: open @sibondet_bot, send `/screen` with any Solana token
    address — or `/scout` to see today's candidates.
-2. Locally: `git clone <repo>`, `pip install requests`,
+2. Locally: `git clone https://github.com/badidoyoclipper/tailscout`, `pip install requests`,
    `python tailscout.py screen 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump`
 3. Dashboard: open the dashboard link above.
 
