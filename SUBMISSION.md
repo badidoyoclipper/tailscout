@@ -1,4 +1,8 @@
-# Superteam Earn submission — draft (fill the three links, then paste)
+# Superteam Earn submission — SUBMITTED 12 Dec 2026
+
+Status: received ("Submission Received!"), editable until the deadline.
+Listing: https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/
+No separate entry URL is issued; the listing page shows "Edit Submission" when signed in as thebadidoyo@gmail.com. Team X handle entered: @badidoyo.
 
 Track: **Long Tail: AI Agents with Coingecko Data** (CoinGecko × Superteam)
 Deadline: **15 Dec 2026 23:59 UTC**
