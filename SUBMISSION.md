@@ -110,3 +110,8 @@ into the submission.
 - Paste title + description, fill the three links.
 - Submit before **15 Dec 2026 23:59 UTC (16 Dec 06:59 WIB)** — aim for
   15 Dec evening WIB, not the last hour.
+
+Authorization: 12 Dec 2026 the author handed full edit authority for this
+submission to Muse ("semua kuserahkan padamu, kalau memang perlu ada yang
+diedit, langsung lakukan saja, lalu kabari saya") — edits until the deadline
+do not need per-edit approval; report after each change.
