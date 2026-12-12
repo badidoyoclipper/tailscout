@@ -6,10 +6,7 @@ TailScout watches the long tail of Solana markets — the thousands of new pools
 
 Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** track (CoinGecko × Superteam hackathon).
 
-![TailScout screen output](examples/demo_screen.txt)
-![TailScout memo](examples/demo_memo.md)
-
-> Real outputs from a live run are in [`examples/`](examples/): `demo_screen.txt`, `demo_memo.md` and `demo_pricecheck.txt`, all generated against live mainnet data on 8 Dec 2026.
+> Real outputs from live runs are in [`examples/`](examples/): a PASS screen, a FAIL screen (Zcash, mint authority live), a memo, a price-check, a price-check **BLOCK**, and a patrol report — all generated against live mainnet data.
 
 ## What it does
 
@@ -21,7 +18,7 @@ Built for the Superteam Earn **"Long Tail: AI Agents with Coingecko Data"** trac
 | **PRICE-CHECK** | `tailscout pricecheck <address> <sol_amount>` | Compares a live Jupiter swap quote against CoinGecko's market price and returns OK / WARN / **BLOCK** when the execution price deviates beyond a threshold — an agent checking its own action against grounded data before funds move. |
 | **PATROL** | `tailscout patrol` | The autonomous loop: SCOUT + SCREEN run on the top candidates *without being asked*, every verdict is remembered in `data/patrol_state.json`, and the report flags what is new or changed since the last run. Runs on a 2-hour systemd timer in the author's deployment. |
 
-Real verdicts from live patrol runs (8 Dec 2026): Fartcoin **PASS** — and OFFICIAL TRUMP **FAIL** (holder concentration), Zcash **FAIL** (mint authority still live despite $2.9M liquidity — see `examples/demo_screen_fail.txt`), and a 2 SOL buy of SANTAHAT **BLOCK**ed at +9.65% off market with 53% price impact (see `examples/demo_pricecheck_block.txt`). The gates bite on big names too, not just on memecoins.
+Real verdicts from live patrol runs: Fartcoin **PASS** — and OFFICIAL TRUMP **FAIL** (holder concentration), Zcash **FAIL** (mint authority still live despite $3.0M liquidity — see `examples/demo_screen_fail.txt`), Ponke **FAIL** (mint authority + holder concentration), and price-check **BLOCK**s at +9.65% (53% price impact) and +4.20% off market (see `examples/demo_pricecheck_block.txt`). The gates bite on big names too, not just on memecoins. On 12 Dec the patrol flagged four verdict changes (WATCH → PASS) between consecutive runs — the change detection doing its job.
 
 ## Setup
 
@@ -44,6 +41,7 @@ python tailscout.py screen 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump
 python tailscout.py memo 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump --out memo.md
 python tailscout.py pricecheck 2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump 0.5
 python tailscout.py patrol            # autonomous: scout + screen top 5 + diff vs last run
+python tailscout.py dashboard         # regenerate dashboard/index.html (also auto-run after patrol)
 ```
 
 (Equivalently: `python -m src.cli …`.)
