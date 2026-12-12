@@ -96,8 +96,10 @@ Repo → Settings → Pages → Source: **Deploy from a branch** → Branch:
 
 ## 3. Upload the demo video
 
-`demo/tailscout-demo.mp4` (2:21, 5.5 MB) → YouTube (unlisted is fine) or
-Drive with link sharing. Paste the URL above and into the submission.
+`demo/tailscout-demo.mp4` (2:21, 5.5 MB) → **YouTube, Loom or X** (the
+listing names these three; Drive is not listed). Must be viewable by
+anyone with the link — YouTube unlisted works. Paste the URL above and
+into the submission.
 
 ## 4. Submit on Superteam Earn
 
